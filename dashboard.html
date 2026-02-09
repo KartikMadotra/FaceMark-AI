@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Attendance Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+        <div class="logo">
+            <div class="logo-icon">📸</div>
+            <h1>AI Attendance</h1>
+        </div>
+        
+        <nav class="nav-menu">
+            <a href="#" class="nav-item active" data-page="dashboard">
+                <span class="nav-icon">📊</span>
+                <span>Dashboard</span>
+            </a>
+            <a href="#" class="nav-item" data-page="students">
+                <span class="nav-icon">👥</span>
+                <span>Students</span>
+            </a>
+            <a href="#" class="nav-item" data-page="analytics">
+                <span class="nav-icon">📈</span>
+                <span>Analytics</span>
+            </a>
+            <a href="#" class="nav-item" data-page="settings">
+                <span class="nav-icon">⚙️</span>
+                <span>Settings</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="system-status">
+                <span class="status-dot"></span>
+                <span>System Active</span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Dashboard Page -->
+        <div id="dashboard-page" class="page active">
+            <header class="page-header">
+                <div>
+                    <h2>Today's Attendance</h2>
+                    <p class="page-subtitle" id="current-date"></p>
+                </div>
+                <button class="btn btn-primary" onclick="refreshAttendance()">
+                    🔄 Refresh
+                </button>
+            </header>
+
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card stat-primary">
+                    <div class="stat-icon">✅</div>
+                    <div class="stat-content">
+                        <p class="stat-label">Present</p>
+                        <h3 class="stat-value" id="present-count">0</h3>
+                    </div>
+                </div>
+
+                <div class="stat-card stat-danger">
+                    <div class="stat-icon">❌</div>
+                    <div class="stat-content">
+                        <p class="stat-label">Absent</p>
+                        <h3 class="stat-value" id="absent-count">0</h3>
+                    </div>
+                </div>
+
+                <div class="stat-card stat-info">
+                    <div class="stat-icon">👥</div>
+                    <div class="stat-content">
+                        <p class="stat-label">Total Students</p>
+                        <h3 class="stat-value" id="total-students">0</h3>
+                    </div>
+                </div>
+
+                <div class="stat-card stat-success">
+                    <div class="stat-icon">📊</div>
+                    <div class="stat-content">
+                        <p class="stat-label">Attendance Rate</p>
+                        <h3 class="stat-value" id="attendance-rate">0%</h3>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Attendance Table -->
+            <div class="card">
+                <div class="card-header">
+                    <h3>Attendance Records</h3>
+                    <button class="btn btn-secondary" onclick="downloadAttendance()">
+                        📥 Download CSV
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Time</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="attendance-table-body">
+                                <tr>
+                                    <td colspan="3" class="empty-state">No attendance records yet</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Absent Students -->
+            <div class="card">
+                <div class="card-header">
+                    <h3>Absent Students</h3>
+                </div>
+                <div class="card-body">
+                    <div id="absent-students-list" class="absent-list">
+                        <p class="empty-state">All students are present! 🎉</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Students Page -->
+        <div id="students-page" class="page">
+            <header class="page-header">
+                <div>
+                    <h2>Student Management</h2>
+                    <p class="page-subtitle">Add, edit, and manage student records</p>
+                </div>
+                <button class="btn btn-primary" onclick="openAddStudentModal()">
+                    ➕ Add Student
+                </button>
+            </header>
+
+            <!-- Students Grid -->
+            <div class="card">
+                <div class="card-header">
+                    <h3>All Students</h3>
+                    <input type="text" class="search-input" placeholder="Search students..." id="student-search">
+                </div>
+                <div class="card-body">
+                    <div id="students-grid" class="students-grid">
+                        <p class="empty-state">No students registered yet</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Analytics Page -->
+        <div id="analytics-page" class="page">
+            <header class="page-header">
+                <div>
+                    <h2>Attendance Analytics</h2>
+                    <p class="page-subtitle">Track performance and trends</p>
+                </div>
+                <button class="btn btn-primary" onclick="downloadAnalytics()">
+                    📥 Export Report
+                </button>
+            </header>
+
+            <!-- Analytics Stats -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">📅</div>
+                    <div class="stat-content">
+                        <p class="stat-label">Total Days</p>
+                        <h3 class="stat-value" id="total-days">0</h3>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">📊</div>
+                    <div class="stat-content">
+                        <p class="stat-label">Average Attendance</p>
+                        <h3 class="stat-value" id="avg-attendance">0%</h3>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analytics Table -->
+            <div class="card">
+                <div class="card-header">
+                    <h3>Student Performance</h3>
+                </div>
+                <div class="card-body">
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Student Name</th>
+                                    <th>Days Present</th>
+                                    <th>Total Days</th>
+                                    <th>Attendance %</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="analytics-table-body">
+                                <tr>
+                                    <td colspan="5" class="empty-state">No analytics data available</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Page -->
+        <div id="settings-page" class="page">
+            <header class="page-header">
+                <h2>System Settings</h2>
+                <p class="page-subtitle">Configuration and maintenance</p>
+            </header>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3>🛡️ Security Features</h3>
+                </div>
+                <div class="card-body">
+                    <ul class="feature-list">
+                        <li>✓ One-face-only rule applied</li>
+                        <li>✓ Face match confidence enforced</li>
+                        <li>✓ Duplicate attendance blocked</li>
+                        <li>✓ Live face detection active</li>
+                        <li>✓ Attendance marked with timestamp</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3>📂 System Information</h3>
+                </div>
+                <div class="card-body">
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <span class="info-label">Student Images:</span>
+                            <code>images_students/</code>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Attendance Records:</span>
+                            <code>attendance_records/</code>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Student Database:</span>
+                            <code>student_data.json</code>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3>🔄 Maintenance</h3>
+                </div>
+                <div class="card-body">
+                    <button class="btn btn-danger" onclick="clearAttendanceRecords()">
+                        🗑️ Clear All Attendance Records
+                    </button>
+                    <p class="warning-text">⚠️ Use maintenance options carefully!</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Add Student Modal -->
+    <div id="add-student-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add New Student</h3>
+                <button class="modal-close" onclick="closeAddStudentModal()">&times;</button>
+            </div>
+            <form id="add-student-form" onsubmit="addStudent(event)">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="student-name">Student Name *</label>
+                        <input type="text" id="student-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="student-id">Student ID</label>
+                        <input type="text" id="student-id">
+                    </div>
+                    <div class="form-group">
+                        <label for="student-class">Class/Grade</label>
+                        <input type="text" id="student-class">
+                    </div>
+                    <div class="form-group">
+                        <label for="student-section">Section</label>
+                        <input type="text" id="student-section">
+                    </div>
+                    <div class="form-group">
+                        <label for="student-email">Email</label>
+                        <input type="email" id="student-email">
+                    </div>
+                    <div class="form-group">
+                        <label for="student-phone">Phone</label>
+                        <input type="tel" id="student-phone">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="student-image">Student Photo *</label>
+                    <input type="file" id="student-image" accept="image/*" required>
+                    <div id="image-preview"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeAddStudentModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add Student</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Student Modal -->
+    <div id="edit-student-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Edit Student</h3>
+                <button class="modal-close" onclick="closeEditStudentModal()">&times;</button>
+            </div>
+            <form id="edit-student-form" onsubmit="updateStudent(event)">
+                <input type="hidden" id="edit-student-key">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="edit-student-name">Student Name *</label>
+                        <input type="text" id="edit-student-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-student-id">Student ID</label>
+                        <input type="text" id="edit-student-id">
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-student-class">Class/Grade</label>
+                        <input type="text" id="edit-student-class">
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-student-section">Section</label>
+                        <input type="text" id="edit-student-section">
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-student-email">Email</label>
+                        <input type="email" id="edit-student-email">
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-student-phone">Phone</label>
+                        <input type="tel" id="edit-student-phone">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="edit-student-image">New Photo (optional)</label>
+                    <input type="file" id="edit-student-image" accept="image/*">
+                    <div id="edit-image-preview"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-danger" onclick="deleteStudent()">Delete Student</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeEditStudentModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

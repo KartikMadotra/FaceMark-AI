@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FaceMark AI Workflow</title>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --bg: #0f172a;
+            --card: #1e293b;
+            --text: #f8fafc;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .workflow-wrapper {
+            max-width: 900px;
+            width: 95%;
+            padding: 2rem;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(to right, #818cf8, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .flow-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        /* Shape Styles */
+        .box {
+            background: var(--card);
+            padding: 1.25rem 2rem;
+            border-radius: 12px;
+            border: 1px solid #334155;
+            width: 280px;
+            text-align: center;
+            position: relative;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s;
+        }
+
+        .box:hover {
+            transform: translateY(-2px);
+            border-color: var(--primary);
+        }
+
+        .diamond {
+            width: 140px;
+            height: 140px;
+            background: var(--warning);
+            transform: rotate(45deg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 2rem 0;
+            box-shadow: 0 0 20px rgba(245, 158, 11, 0.3);
+        }
+
+        .diamond-content {
+            transform: rotate(-45deg);
+            color: #000;
+            font-weight: bold;
+            text-align: center;
+            line-height: 1.2;
+        }
+
+        .pill {
+            background: var(--success);
+            padding: 0.75rem 2.5rem;
+            border-radius: 999px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Connecting Lines */
+        .line {
+            width: 2px;
+            height: 40px;
+            background: linear-gradient(to bottom, var(--primary), transparent);
+            position: relative;
+        }
+
+        .line::after {
+            content: '▼';
+            position: absolute;
+            bottom: -10px;
+            left: -6px;
+            font-size: 12px;
+            color: #475569;
+        }
+
+        .branch-container {
+            display: flex;
+            gap: 4rem;
+            margin-top: -1rem;
+        }
+
+        .branch {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Labels */
+        .badge {
+            font-size: 0.75rem;
+            padding: 0.2rem 0.6rem;
+            border-radius: 4px;
+            margin-bottom: 0.5rem;
+            display: inline-block;
+        }
+
+        .bg-python { background: #3776ab; color: white; }
+        .bg-ai { background: #9b59b6; color: white; }
+        .bg-web { background: #e67e22; color: white; }
+
+        .desc {
+            font-size: 0.85rem;
+            color: #94a3b8;
+            margin-top: 0.4rem;
+        }
+    </style>
+</head>
+<body>
+
+<div class="workflow-wrapper">
+    <div class="header">
+        <h1>FaceMark AI Workflow</h1>
+        <p>A multi-layered system: Recognition Engine → Decision Logic → Data Visualization</p>
+    </div>
+
+    <div class="flow-container">
+        <!-- Step 1 -->
+        <div class="pill">Start Application</div>
+        <div class="line"></div>
+
+        <!-- Step 2 -->
+        <div class="box">
+            <span class="badge bg-python">OpenCV</span>
+            <div>Video Stream Capture</div>
+            <div class="desc">Webcam fetches 30 frames per second</div>
+        </div>
+        <div class="line"></div>
+
+        <!-- Step 3 -->
+        <div class="box">
+            <span class="badge bg-ai">Deep Learning</span>
+            <div>Compute 128-D Encodings</div>
+            <div class="desc">Mapping 68 facial landmarks to math</div>
+        </div>
+        
+        <!-- Step 4: Decision -->
+        <div class="diamond">
+            <div class="diamond-content">Distance<br>< 0.6?</div>
+        </div>
+
+        <!-- Step 5: Branches -->
+        <div class="branch-container">
+            <!-- No Path -->
+            <div class="branch">
+                <div style="color: var(--danger); font-weight: bold; margin-bottom: 10px;">NO</div>
+                <div class="box" style="border-color: var(--danger); width: 200px;">
+                    <div>Label as "Unknown"</div>
+                    <div class="desc">No attendance marked</div>
+                </div>
+            </div>
+
+            <!-- Yes Path -->
+            <div class="branch">
+                <div style="color: var(--success); font-weight: bold; margin-bottom: 10px;">YES</div>
+                <div class="box" style="border-color: var(--success); width: 200px;">
+                    <span class="badge bg-ai">pyttsx3</span>
+                    <div>Voice Confirmation</div>
+                    <div class="desc">"Attendance marked..."</div>
+                </div>
+                <div class="line"></div>
+                <div class="box" style="background: var(--primary); width: 200px;">
+                    <span class="badge bg-web">Flask API</span>
+                    <div>Update Dashboard</div>
+                    <div class="desc">Real-time CSV & Chart Sync</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="line" style="height: 60px; margin-top: 20px;"></div>
+        <div class="pill" style="background: #334155;">System Idle / Waiting</div>
+    </div>
+</div>
+
+</body>
+</html>
